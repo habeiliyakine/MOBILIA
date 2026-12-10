@@ -1,8 +1,77 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Accueil";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero mb-5">
+    <div class="row align-items-center">
+        <div class="col-lg-7">
+            <p class="text-uppercase small fw-semibold mb-2 hero-surtitre">Meubles &amp; aménagement intelligent</p>
+            <h1 class="display-5 fw-bold mb-3">Trouvez le meuble qui rentre vraiment chez vous.</h1>
+            <p class="lead mb-4">
+                Dites-nous la taille de votre espace, votre style et votre budget&nbsp;:
+                MOBILIA vous montre uniquement les meubles qui conviennent, et ceux qui vont bien ensemble.
+            </p>
+            <a asp-controller="Produits" asp-action="Index" class="btn btn-mobilia btn-lg me-2">Voir le catalogue</a>
+            <a asp-controller="Conseiller" asp-action="Index" class="btn btn-outline-mobilia btn-lg">Trouver mon meuble</a>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <h2 class="h4 mb-3">Nos pièces</h2>
+    <div class="row g-3">
+        @foreach (var c in Model.Categories)
+        {
+            <div class="col-6 col-md-4 col-lg">
+                <a asp-controller="Produits" asp-action="Index" asp-route-CategorieId="@c.Id" class="tuile-categorie">
+                    @c.Nom
+                </a>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <h2 class="h4 mb-0">Les plus populaires</h2>
+        <a asp-controller="Produits" asp-action="Index" asp-route-Tri="populaire">Tout voir</a>
+    </div>
+    <div class="row g-3">
+        @foreach (var p in Model.Populaires)
+        {
+            <div class="col-6 col-lg-3"><partial name="_ProduitCard" model="p" /></div>
+        }
+    </div>
+</section>
+
+<section class="mb-5 bande-innovation">
+    <h2 class="h4 mb-4">Ce qui rend MOBILIA différent</h2>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <h3 class="h6">Ça rentre chez moi</h3>
+            <p class="mb-0">Indiquez la largeur et la profondeur disponibles&nbsp;: le catalogue ne garde que les meubles compatibles.</p>
+        </div>
+        <div class="col-md-4">
+            <h3 class="h6">Complétez le look</h3>
+            <p class="mb-0">Sur chaque fiche, découvrez les meubles du même style qui s'accordent avec celui que vous regardez.</p>
+        </div>
+        <div class="col-md-4">
+            <h3 class="h6">Voir en 3D et en réalité augmentée</h3>
+            <p class="mb-0">Faites tourner le meuble, puis posez-le dans votre pièce depuis votre téléphone.</p>
+        </div>
+    </div>
+</section>
+
+<section class="mb-4">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <h2 class="h4 mb-0">Nouveautés</h2>
+        <a asp-controller="Produits" asp-action="Index" asp-route-Tri="nouveau">Tout voir</a>
+    </div>
+    <div class="row g-3">
+        @foreach (var p in Model.Nouveautes)
+        {
+            <div class="col-6 col-lg-3"><partial name="_ProduitCard" model="p" /></div>
+        }
+    </div>
+</section>

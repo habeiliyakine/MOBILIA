@@ -1,0 +1,24 @@
+@model List<Commande>
+@{ ViewData["Title"] = "Commandes - Administration"; }
+
+<h1 class="h3 mb-3">Administration</h1>
+<partial name="_AdminNav" />
+
+<table class="table align-middle">
+    <thead><tr><th>N°</th><th>Date</th><th>Client</th><th>Ville</th><th>Total</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var c in Model)
+    {
+        <tr>
+            <td>@c.Numero</td>
+            <td>@c.DateCommande.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+            <td>@c.NomComplet</td>
+            <td>@c.Ville</td>
+            <td>@c.Total.Dt()</td>
+            <td><span class="badge bg-@c.Statut.CouleurBadge()">@c.Statut.Libelle()</span></td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-area="Admin" asp-controller="Commandes" asp-action="Details" asp-route-id="@c.Id">Voir</a></td>
+        </tr>
+    }
+    @if (!Model.Any()) { <tr><td colspan="7" class="text-muted">Aucune commande.</td></tr> }
+    </tbody>
+</table>

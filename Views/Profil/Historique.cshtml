@@ -1,0 +1,55 @@
+@model List<Commande>
+@{
+    ViewData["Title"] = "Mes commandes";
+}
+
+<div class="row g-4">
+    <div class="col-lg-3">
+        <div class="list-group">
+            <a class="list-group-item list-group-item-action" asp-action="Index">Mes informations</a>
+            <a class="list-group-item list-group-item-action active" asp-action="Historique">Mes commandes</a>
+        </div>
+    </div>
+
+    <div class="col-lg-9">
+        <h1 class="h3 mb-4">Mes commandes</h1>
+
+        @if (!Model.Any())
+        {
+            <div class="alert alert-light border">
+                Vous n'avez pas encore passé de commande.
+                <a asp-controller="Produits" asp-action="Index">Découvrir le catalogue</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>N° de commande</th>
+                            <th>Date</th>
+                            <th>Statut</th>
+                            <th class="text-end">Total</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@c.Numero</td>
+                                <td>@c.DateCommande.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                <td><span class="badge @c.Statut.CouleurBadge()">@c.Statut.Libelle()</span></td>
+                                <td class="text-end">@c.Total.Dt()</td>
+                                <td class="text-end">
+                                    <a asp-action="DetailCommande" asp-route-id="@c.Id" class="btn btn-sm btn-outline-mobilia">Détails</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

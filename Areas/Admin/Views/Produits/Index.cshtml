@@ -1,0 +1,33 @@
+@model List<Produit>
+@{ ViewData["Title"] = "Produits - Administration"; }
+
+<h1 class="h3 mb-3">Administration</h1>
+<partial name="_AdminNav" />
+
+<div class="mb-3 text-end">
+    <a class="btn btn-primary" asp-area="Admin" asp-controller="Produits" asp-action="Create">+ Nouveau produit</a>
+</div>
+
+<table class="table align-middle">
+    <thead><tr><th></th><th>Nom</th><th>Catégorie</th><th>Prix</th><th>Stock</th><th>3D</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var p in Model)
+    {
+        <tr>
+            <td><img class="miniature-admin" src="@p.ImageUrl()" alt="" /></td>
+            <td>@p.Nom</td>
+            <td>@p.Categorie?.Nom</td>
+            <td>@p.Prix.Dt()</td>
+            <td>@p.Stock</td>
+            <td>@(string.IsNullOrEmpty(p.ModeleUrl) ? "—" : "✔")</td>
+            <td class="text-end">
+                <a class="btn btn-sm btn-outline-primary" asp-area="Admin" asp-controller="Produits" asp-action="Edit" asp-route-id="@p.Id">Modifier</a>
+                <form asp-area="Admin" asp-controller="Produits" asp-action="Supprimer" asp-route-id="@p.Id" method="post" class="d-inline"
+                      onsubmit="return confirm('Supprimer ce produit ?');">
+                    <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

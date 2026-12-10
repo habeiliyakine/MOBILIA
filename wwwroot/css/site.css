@@ -1,24 +1,204 @@
+/* ===== MOBILIA - thème (bois & vert sauge) ===== */
+:root {
+  --mob-bois: #8a5a3c;
+  --mob-bois-fonce: #6b4429;
+  --mob-sauge: #5b7f5f;
+  --mob-encre: #2b2118;
+  --mob-fond: #faf7f2;
+  --mob-carte: #ffffff;
+  --mob-bord: #e8e0d4;
+}
+
 html {
   font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
   position: relative;
   min-height: 100%;
 }
 
+@media (min-width: 768px) {
+  html { font-size: 16px; }
+}
+
 body {
-  margin-bottom: 60px;
+  margin-bottom: 70px;
+  background: var(--mob-fond);
+  color: var(--mob-encre);
+}
+
+a { color: var(--mob-bois); }
+a:hover { color: var(--mob-bois-fonce); }
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus, .form-select:focus {
+  box-shadow: 0 0 0 0.15rem rgba(138, 90, 60, 0.25);
+  border-color: var(--mob-bois);
+}
+
+/* --- Barre de navigation --- */
+.navbar-mobilia {
+  background: var(--mob-carte);
+  border-bottom: 1px solid var(--mob-bord);
+}
+.navbar-mobilia .navbar-brand {
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--mob-bois);
+}
+.navbar-mobilia .nav-link { color: var(--mob-encre); }
+.navbar-mobilia .nav-link:hover { color: var(--mob-bois); }
+.badge-panier { background: var(--mob-sauge); }
+
+/* --- Boutons --- */
+.btn-mobilia {
+  background: var(--mob-bois);
+  border-color: var(--mob-bois);
+  color: #fff;
+}
+.btn-mobilia:hover, .btn-mobilia:focus {
+  background: var(--mob-bois-fonce);
+  border-color: var(--mob-bois-fonce);
+  color: #fff;
+}
+.btn-outline-mobilia {
+  color: var(--mob-bois);
+  border-color: var(--mob-bois);
+  background: transparent;
+}
+.btn-outline-mobilia:hover {
+  background: var(--mob-bois);
+  color: #fff;
+}
+
+/* --- Accueil --- */
+.hero {
+  background: linear-gradient(135deg, #efe6d8 0%, #f7f1e8 100%);
+  border-radius: 1rem;
+  padding: 3rem 2rem;
+}
+.hero-surtitre { color: var(--mob-sauge); letter-spacing: 0.08em; }
+.tuile-categorie {
+  display: block;
+  text-align: center;
+  padding: 1.4rem 0.5rem;
+  background: var(--mob-carte);
+  border: 1px solid var(--mob-bord);
+  border-radius: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--mob-encre);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.tuile-categorie:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(43, 33, 24, 0.08);
+  color: var(--mob-bois);
+}
+.bande-innovation {
+  background: var(--mob-carte);
+  border: 1px solid var(--mob-bord);
+  border-radius: 1rem;
+  padding: 2rem;
+}
+
+/* --- Cartes produit --- */
+.carte-produit {
+  border: 1px solid var(--mob-bord);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: var(--mob-carte);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.carte-produit:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(43, 33, 24, 0.1);
+}
+.carte-produit .card-title a { color: var(--mob-encre); text-decoration: none; }
+.carte-image { position: relative; display: block; background: #f1ebe1; }
+.carte-image img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
+.badge-3d {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  background: var(--mob-sauge);
+  font-weight: 600;
+}
+.prix { font-weight: 700; color: var(--mob-bois); }
+.prix-grand { font-size: 1.8rem; }
+
+/* --- Filtres et panneaux --- */
+.panneau-filtres {
+  background: var(--mob-carte);
+  border: 1px solid var(--mob-bord);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+}
+.bloc-rentre {
+  background: #eef3ee;
+  border: 1px solid #d3dfd3;
+  border-radius: 0.6rem;
+  padding: 0.9rem;
+}
+
+/* --- Fiche produit --- */
+.cadre-photo {
+  background: #f1ebe1;
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+.cadre-photo img { width: 100%; }
+.miniature {
+  width: 72px;
+  height: 56px;
+  object-fit: cover;
+  border: 1px solid var(--mob-bord);
+  border-radius: 0.4rem;
+  cursor: pointer;
+}
+.viewer-3d {
+  width: 100%;
+  height: 420px;
+  background: #f1ebe1;
+  border-radius: 0.75rem;
+}
+.fiche-technique th { width: 55%; font-weight: 600; color: #6b5d50; }
+.champ-quantite { max-width: 90px; }
+
+/* --- Panier / commande --- */
+.miniature-panier {
+  width: 64px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 0.4rem;
+  border: 1px solid var(--mob-bord);
+}
+.numero-commande {
+  display: inline-block;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--mob-bois);
+  border: 2px dashed var(--mob-bois);
+  border-radius: 0.6rem;
+  padding: 0.4rem 1.2rem;
+}
+
+/* --- Pagination --- */
+.pagination .page-link { color: var(--mob-bois); }
+.pagination .active > .page-link {
+  background: var(--mob-bois);
+  border-color: var(--mob-bois);
+  color: #fff;
+}
+
+/* --- Pied de page --- */
+.footer-mobilia {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  line-height: 60px;
+  border-top: 1px solid var(--mob-bord);
+  background: var(--mob-carte);
+  color: #7a6c5e;
+  font-size: 0.9rem;
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
@@ -29,3 +209,30 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+/* --- Administration --- */
+.nav-pills .nav-link { color: var(--mob-bois); }
+.nav-pills .nav-link.active { background: var(--mob-bois); color: #fff; }
+.carte-stat {
+  background: var(--mob-carte);
+  border: 1px solid var(--mob-bord);
+  border-radius: 0.75rem;
+  padding: 1.1rem 1.25rem;
+}
+.carte-stat .valeur { font-size: 1.8rem; font-weight: 700; color: var(--mob-bois); }
+.miniature-admin { width: 56px; height: 42px; object-fit: cover; border-radius: 0.35rem; border: 1px solid var(--mob-bord); }
+.image-existante { width: 110px; }
+.image-existante img { width: 110px; height: 80px; object-fit: cover; border-radius: 0.4rem; border: 1px solid var(--mob-bord); }
+
+/* --- Favoris --- */
+.carte-produit { position: relative; }
+.favori-coin { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 3; }
+.favori-form { margin: 0; display: inline; }
+.btn-favori {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.1rem; height: 2.1rem; border-radius: 50%;
+  background: rgba(255,255,255,0.92); border: 1px solid var(--mob-bord);
+  color: var(--mob-bois); font-size: 1.15rem; line-height: 1; text-decoration: none; cursor: pointer;
+}
+.btn-favori.actif { color: #c0392b; }
+.btn-favori:hover { background: #fff; color: #c0392b; }

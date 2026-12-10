@@ -1,0 +1,86 @@
+@model AdminProduitFormViewModel
+@{
+    var edition = Model.Id > 0;
+    ViewData["Title"] = edition ? "Modifier un produit" : "Nouveau produit";
+}
+
+<h1 class="h3 mb-3">Administration</h1>
+<partial name="_AdminNav" />
+
+<h2 class="h5 mb-3">@ViewData["Title"]</h2>
+
+<form method="post" enctype="multipart/form-data" asp-area="Admin" asp-controller="Produits"
+      asp-action="@(edition ? "Edit" : "Create")" asp-route-id="@(edition ? Model.Id : (int?)null)">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="row g-3">
+        <div class="col-md-8">
+            <label asp-for="Nom" class="form-label">Nom</label>
+            <input asp-for="Nom" class="form-control" />
+            <span asp-validation-for="Nom" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="CategorieId" class="form-label">Catégorie</label>
+            <select asp-for="CategorieId" class="form-select"
+                    asp-items="@(new SelectList(Model.Categories, "Id", "Nom", Model.CategorieId))">
+                <option value="0">— choisir —</option>
+            </select>
+            <span asp-validation-for="CategorieId" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Description" class="form-label">Description</label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="col-6 col-md-3"><label asp-for="Prix" class="form-label">Prix (DT)</label><input asp-for="Prix" class="form-control" /><span asp-validation-for="Prix" class="text-danger"></span></div>
+        <div class="col-6 col-md-3"><label asp-for="Stock" class="form-label">Stock</label><input asp-for="Stock" class="form-control" /><span asp-validation-for="Stock" class="text-danger"></span></div>
+        <div class="col-4 col-md-2"><label asp-for="LargeurCm" class="form-label">Largeur (cm)</label><input asp-for="LargeurCm" class="form-control" /><span asp-validation-for="LargeurCm" class="text-danger"></span></div>
+        <div class="col-4 col-md-2"><label asp-for="ProfondeurCm" class="form-label">Profondeur (cm)</label><input asp-for="ProfondeurCm" class="form-control" /><span asp-validation-for="ProfondeurCm" class="text-danger"></span></div>
+        <div class="col-4 col-md-2"><label asp-for="HauteurCm" class="form-label">Hauteur (cm)</label><input asp-for="HauteurCm" class="form-control" /><span asp-validation-for="HauteurCm" class="text-danger"></span></div>
+
+        <div class="col-6 col-md-3"><label asp-for="Style" class="form-label">Style</label><input asp-for="Style" class="form-control" placeholder="Scandinave, Moderne..." /><span asp-validation-for="Style" class="text-danger"></span></div>
+        <div class="col-6 col-md-3"><label asp-for="Matiere" class="form-label">Matière</label><input asp-for="Matiere" class="form-control" placeholder="Bois, Tissu..." /><span asp-validation-for="Matiere" class="text-danger"></span></div>
+        <div class="col-6 col-md-3"><label asp-for="Couleur" class="form-label">Couleur</label><input asp-for="Couleur" class="form-control" /><span asp-validation-for="Couleur" class="text-danger"></span></div>
+        <div class="col-6 col-md-3"><label asp-for="PieceCible" class="form-label">Pièce cible</label><input asp-for="PieceCible" class="form-control" placeholder="Salon, Chambre..." /><span asp-validation-for="PieceCible" class="text-danger"></span></div>
+
+        <div class="col-md-6">
+            <label asp-for="Photo" class="form-label">Photo (jpg, png, webp, svg)</label>
+            <input asp-for="Photo" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp,.svg" />
+            <div class="form-text">La nouvelle photo devient l'image principale.</div>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Modele3D" class="form-label">Modèle 3D (.glb) — pour la vue 3D / réalité augmentée</label>
+            <input asp-for="Modele3D" type="file" class="form-control" accept=".glb" />
+            @if (!string.IsNullOrEmpty(Model.ModeleUrl))
+            {
+                <div class="form-text">Modèle actuel: @Model.ModeleUrl</div>
+            }
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <button class="btn btn-primary">Enregistrer</button>
+        <a class="btn btn-outline-secondary" asp-area="Admin" asp-controller="Produits" asp-action="Index">Annuler</a>
+    </div>
+</form>
+
+@if (edition && Model.ImagesExistantes.Any())
+{
+    <h3 class="h6 mt-4">Images actuelles</h3>
+    <div class="d-flex flex-wrap gap-3">
+    @foreach (var img in Model.ImagesExistantes)
+    {
+        <div class="image-existante">
+            <img src="@img.Url" alt="" />
+            <form asp-area="Admin" asp-controller="Produits" asp-action="SupprimerImage" asp-route-id="@img.Id" asp-route-produitId="@Model.Id" method="post">
+                <button class="btn btn-sm btn-link text-danger p-0">Retirer</button>
+            </form>
+        </div>
+    }
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

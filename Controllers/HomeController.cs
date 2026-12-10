@@ -1,14 +1,29 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using MOBILIA.Models;
+using MOBILIA.Services;
+using MOBILIA.ViewModels;
 
 namespace MOBILIA.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly IProduitService _produits;
+
+    public HomeController(IProduitService produits)
     {
-        return View();
+        _produits = produits;
+    }
+
+    public async Task<IActionResult> Index()
+    {
+        var vm = new HomeViewModel
+        {
+            Populaires = await _produits.PopulairesAsync(4),
+            Nouveautes = await _produits.NouveautesAsync(4),
+            Categories = await _produits.CategoriesAsync()
+        };
+        return View(vm);
     }
 
     public IActionResult Privacy()

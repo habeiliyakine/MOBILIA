@@ -1,0 +1,19 @@
+@model bool
+@{
+    var produitId = (int)ViewData["ProduitId"]!;
+    var retour = Context.Request.Path + Context.Request.QueryString;
+}
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form method="post" asp-area="" asp-controller="Favoris" asp-action="Basculer" class="favori-form">
+        <input type="hidden" name="produitId" value="@produitId" />
+        <input type="hidden" name="returnUrl" value="@retour" />
+        <button type="submit" class="btn-favori @(Model ? "actif" : "")" title="@(Model ? "Retirer des favoris" : "Ajouter aux favoris")" aria-label="Favori">
+            @(Model ? "♥" : "♡")
+        </button>
+    </form>
+}
+else
+{
+    <a class="btn-favori" asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@retour" title="Connectez-vous pour ajouter aux favoris">♡</a>
+}

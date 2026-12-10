@@ -1,0 +1,81 @@
+@model ConseillerViewModel
+@{
+    ViewData["Title"] = "Trouver mon meuble";
+    var d = Model.Demande;
+}
+
+<h1 class="h3">Trouver mon meuble</h1>
+<p class="text-muted mb-4">
+    Répondez à quelques questions&nbsp;: l'assistant vous propose des meubles adaptés et vous explique pourquoi.
+</p>
+
+<form method="get" asp-action="Index" class="panneau-filtres mb-4">
+    <input type="hidden" name="Soumis" value="true" />
+    <div class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label" for="Piece">Pour quelle pièce ?</label>
+            <select class="form-select" id="Piece" name="Piece">
+                <option value="">Toutes</option>
+                @foreach (var s in Model.Pieces)
+                {
+                    <option value="@s" selected="@(d.Piece == s)">@s</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="Style">Quel style ?</label>
+            <select class="form-select" id="Style" name="Style">
+                <option value="">Peu importe</option>
+                @foreach (var s in Model.Styles)
+                {
+                    <option value="@s" selected="@(d.Style == s)">@s</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label" for="Budget">Budget max (DT)</label>
+            <input class="form-control" type="number" min="0" id="Budget" name="Budget" value="@d.Budget" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label" for="LargeurMax">Largeur (cm)</label>
+            <input class="form-control" type="number" min="0" id="LargeurMax" name="LargeurMax" value="@d.LargeurMax" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label" for="ProfondeurMax">Profondeur (cm)</label>
+            <input class="form-control" type="number" min="0" id="ProfondeurMax" name="ProfondeurMax" value="@d.ProfondeurMax" />
+        </div>
+    </div>
+    <div class="mt-3">
+        <button type="submit" class="btn btn-mobilia">Me proposer des meubles</button>
+    </div>
+</form>
+
+@if (d.Soumis)
+{
+    @if (!Model.Resultats.Any())
+    {
+        <div class="alert alert-warning">
+            Aucun meuble ne correspond à tous ces critères. Essayez d'augmenter le budget ou l'espace disponible.
+        </div>
+    }
+    else
+    {
+        <h2 class="h5 mb-3">Nos suggestions</h2>
+        <div class="row g-3">
+            @foreach (var r in Model.Resultats)
+            {
+                <div class="col-md-6 col-lg-3">
+                    <div class="h-100 d-flex flex-column">
+                        <partial name="_ProduitCard" model="r.Produit" />
+                        <ul class="small text-muted mt-2 mb-0 ps-3">
+                            @foreach (var raison in r.Raisons)
+                            {
+                                <li>@raison</li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}

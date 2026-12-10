@@ -179,6 +179,34 @@ namespace MOBILIA.Data.Migrations
                     b.ToTable("Commandes");
                 });
 
+            modelBuilder.Entity("MOBILIA.Models.Favori", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DateAjout")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ProduitId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProduitId");
+
+                    b.HasIndex("UserId", "ProduitId")
+                        .IsUnique();
+
+                    b.ToTable("Favoris");
+                });
+
             modelBuilder.Entity("MOBILIA.Models.ImageProduit", b =>
                 {
                     b.Property<int>("Id")
@@ -490,6 +518,25 @@ namespace MOBILIA.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MOBILIA.Models.Favori", b =>
+                {
+                    b.HasOne("MOBILIA.Models.Produit", "Produit")
+                        .WithMany()
+                        .HasForeignKey("ProduitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MOBILIA.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Produit");
 
                     b.Navigation("User");
                 });

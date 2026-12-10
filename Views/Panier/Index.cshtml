@@ -1,0 +1,84 @@
+@model PanierViewModel
+@{
+    ViewData["Title"] = "Mon panier";
+}
+
+<h1 class="h3 mb-4">Mon panier</h1>
+
+@if (Model.EstVide)
+{
+    <div class="text-center py-5">
+        <p class="lead">Votre panier est vide.</p>
+        <a asp-controller="Produits" asp-action="Index" class="btn btn-mobilia">Découvrir le catalogue</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Article</th>
+                            <th class="text-end">Prix</th>
+                            <th style="width: 190px;">Quantité</th>
+                            <th class="text-end">Sous-total</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var l in Model.Lignes)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <img src="@(l.ImageUrl ?? "/images/produits/placeholder.svg")" alt="@l.Nom" class="miniature-panier" />
+                                        <a asp-controller="Produits" asp-action="Details" asp-route-id="@l.ProduitId">@l.Nom</a>
+                                    </div>
+                                </td>
+                                <td class="text-end">@l.PrixUnitaire.Dt()</td>
+                                <td>
+                                    <form method="post" asp-action="Modifier" class="d-flex gap-2">
+                                        <input type="hidden" name="ligneId" value="@l.LigneId" />
+                                        <input type="number" name="quantite" value="@l.Quantite" min="0" max="@l.Stock" class="form-control form-control-sm champ-quantite" aria-label="Quantité" />
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">Mettre à jour</button>
+                                    </form>
+                                </td>
+                                <td class="text-end fw-semibold">@l.SousTotal.Dt()</td>
+                                <td class="text-end">
+                                    <form method="post" asp-action="Supprimer">
+                                        <input type="hidden" name="ligneId" value="@l.LigneId" />
+                                        <button type="submit" class="btn btn-sm btn-link text-danger">Retirer</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a asp-controller="Produits" asp-action="Index" class="btn btn-outline-secondary">Continuer mes achats</a>
+                <form method="post" asp-action="Vider">
+                    <button type="submit" class="btn btn-link text-danger">Vider le panier</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="panneau-filtres">
+                <h2 class="h5">Récapitulatif</h2>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Articles</span><span>@Model.NbArticles</span>
+                </div>
+                <div class="d-flex justify-content-between fs-5 fw-semibold border-top pt-2 mb-3">
+                    <span>Total</span><span>@Model.Total.Dt()</span>
+                </div>
+                <div class="d-grid">
+                    <a asp-controller="Commande" asp-action="Checkout" class="btn btn-mobilia">Passer la commande</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}

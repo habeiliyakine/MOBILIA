@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="bureau bleu">
+  <rect width="400" height="300" fill="#f1ebe1"/>
+  <rect y="238" width="400" height="62" fill="#e4dacb"/>
+  <ellipse cx="200" cy="246" rx="150" ry="9" fill="#000000" fill-opacity="0.08"/>
+  <rect x="75" y="140" width="250" height="14" rx="3" fill="#3d5a80"/>
+  <rect x="85" y="154" width="12" height="84" fill="#2f4663"/>
+  <rect x="235" y="154" width="80" height="84" rx="3" fill="#2f4663"/>
+  <rect x="245" y="164" width="60" height="26" rx="3" fill="#5f7796"/><rect x="245" y="198" width="60" height="26" rx="3" fill="#5f7796"/>
+  <rect x="148" y="98" width="86" height="40" rx="3" fill="#2b2b2d"/><rect x="152" y="102" width="78" height="32" fill="#9db7c9"/>
+  <rect x="186" y="138" width="10" height="4" fill="#2b2b2d"/>
+</svg>

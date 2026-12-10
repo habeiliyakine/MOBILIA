@@ -1,0 +1,182 @@
+@model ProduitDetailViewModel
+@{
+    var p = Model.Produit;
+    ViewData["Title"] = p.Nom;
+    var images = p.Images.OrderByDescending(i => i.EstPrincipale).ToList();
+    var aModele3D = !string.IsNullOrEmpty(p.ModeleUrl);
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Produits" asp-action="Index">Catalogue</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Produits" asp-action="Index" asp-route-CategorieId="@p.CategorieId">@p.Categorie?.Nom</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@p.Nom</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <!-- Photos et vue 3D -->
+    <div class="col-lg-7">
+        @if (aModele3D)
+        {
+            <ul class="nav nav-pills mb-3" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#ongletPhotos" type="button" role="tab">Photos</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#onglet3d" type="button" role="tab">Vue 3D / Réalité augmentée</button>
+                </li>
+            </ul>
+        }
+
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="ongletPhotos" role="tabpanel">
+                <div class="cadre-photo mb-2">
+                    <img id="imagePrincipale" src="@p.ImageUrl()" alt="@p.Nom" class="img-fluid" />
+                </div>
+                @if (images.Count > 1)
+                {
+                    <div class="d-flex gap-2">
+                        @foreach (var img in images)
+                        {
+                            <img src="@img.Url" alt="@p.Nom" class="miniature" data-src="@img.Url" />
+                        }
+                    </div>
+                }
+            </div>
+
+            @if (aModele3D)
+            {
+                <div class="tab-pane fade" id="onglet3d" role="tabpanel">
+                    <model-viewer src="@p.ModeleUrl" alt="Modèle 3D de @p.Nom"
+                                  ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed"
+                                  camera-controls auto-rotate shadow-intensity="1"
+                                  class="viewer-3d">
+                    </model-viewer>
+                    <p class="small text-muted mt-2">
+                        Faites glisser pour tourner, pincez pour zoomer. Sur téléphone compatible, le bouton de réalité augmentée
+                        vous permet de poser le meuble dans votre pièce, à sa taille réelle.
+                    </p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Informations et achat -->
+    <div class="col-lg-5">
+        <div class="small text-muted">@p.Categorie?.Nom · @p.Style</div>
+        <h1 class="h3">@p.Nom</h1>
+        <div class="prix prix-grand mb-3">@p.Prix.Dt()</div>
+        <p>@p.Description</p>
+
+        <table class="table table-sm fiche-technique">
+            <tbody>
+                <tr><th>Dimensions (L × P × H)</th><td>@p.LargeurCm × @p.ProfondeurCm × @p.HauteurCm cm</td></tr>
+                <tr><th>Style</th><td>@p.Style</td></tr>
+                <tr><th>Matière</th><td>@p.Matiere</td></tr>
+                <tr><th>Couleur</th><td>@p.Couleur</td></tr>
+                <tr><th>Pièce</th><td>@p.PieceCible</td></tr>
+            </tbody>
+        </table>
+
+        @if (p.Stock <= 0)
+        {
+            <div class="alert alert-secondary">Ce meuble est actuellement en rupture de stock.</div>
+        }
+        else
+        {
+            <p class="small @(p.Stock <= 5 ? "text-danger" : "text-success")">
+                @(p.Stock <= 5 ? $"Plus que {p.Stock} en stock" : "En stock")
+            </p>
+
+            <div class="mb-2">@await Component.InvokeAsync("FavoriBouton", new { produitId = p.Id }) <span class="small text-muted">Favori</span></div>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form method="post" asp-controller="Panier" asp-action="Ajouter" class="d-flex gap-2 mb-3">
+                    <input type="hidden" name="produitId" value="@p.Id" />
+                    <input type="hidden" name="returnUrl" value="@Url.Action("Details", "Produits", new { id = p.Id })" />
+                    <input type="number" name="quantite" value="1" min="1" max="@p.Stock" class="form-control champ-quantite" aria-label="Quantité" />
+                    <button type="submit" class="btn btn-mobilia flex-grow-1">Ajouter au panier</button>
+                </form>
+            }
+            else
+            {
+                <a class="btn btn-mobilia mb-3" asp-area="Identity" asp-page="/Account/Login"
+                   asp-route-returnUrl="@Url.Action("Details", "Produits", new { id = p.Id })">
+                    Connectez-vous pour acheter
+                </a>
+            }
+        }
+
+        <!-- Innovation: petit outil « Ça rentre chez moi ? » -->
+        <div class="bloc-rentre">
+            <div class="fw-semibold mb-1">Ça rentre chez moi&nbsp;?</div>
+            <div class="small text-muted mb-2">Entrez l'espace disponible (en cm).</div>
+            <div class="row g-2">
+                <div class="col-6"><input id="espaceL" type="number" min="0" class="form-control form-control-sm" placeholder="Largeur" /></div>
+                <div class="col-6"><input id="espaceP" type="number" min="0" class="form-control form-control-sm" placeholder="Profondeur" /></div>
+            </div>
+            <div id="espaceResultat" class="small mt-2"></div>
+        </div>
+    </div>
+</div>
+
+@if (Model.CompleterLeLook.Any())
+{
+    <section class="mt-5">
+        <h2 class="h4 mb-1">Complétez le look</h2>
+        <p class="text-muted">Des meubles du même style, choisis pour aller avec @p.Nom.</p>
+        <div class="row g-3">
+            @foreach (var c in Model.CompleterLeLook)
+            {
+                <div class="col-6 col-lg-3"><partial name="_ProduitCard" model="c" /></div>
+            }
+        </div>
+    </section>
+}
+
+@section Scripts {
+    @if (aModele3D)
+    {
+        <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+    }
+    <script>
+        // Changer l'image principale en cliquant sur une miniature
+        document.querySelectorAll('.miniature').forEach(function (m) {
+            m.addEventListener('click', function () {
+                document.getElementById('imagePrincipale').src = m.dataset.src;
+            });
+        });
+
+        // « Ça rentre chez moi ? »: compare l'espace saisi aux dimensions du meuble
+        (function () {
+            var largeur = @p.LargeurCm;
+            var profondeur = @p.ProfondeurCm;
+            var champL = document.getElementById('espaceL');
+            var champP = document.getElementById('espaceP');
+            var sortie = document.getElementById('espaceResultat');
+
+            function verifier() {
+                var l = parseInt(champL.value, 10);
+                var pr = parseInt(champP.value, 10);
+                if (isNaN(l) && isNaN(pr)) { sortie.textContent = ''; return; }
+
+                var ok = true;
+                var messages = [];
+                if (!isNaN(l) && largeur > l) { ok = false; messages.push('il dépasse de ' + (largeur - l) + ' cm en largeur'); }
+                if (!isNaN(pr) && profondeur > pr) { ok = false; messages.push('il dépasse de ' + (profondeur - pr) + ' cm en profondeur'); }
+
+                if (ok) {
+                    sortie.className = 'small mt-2 text-success fw-semibold';
+                    sortie.textContent = 'Oui, ce meuble rentre dans votre espace.';
+                } else {
+                    sortie.className = 'small mt-2 text-danger fw-semibold';
+                    sortie.textContent = 'Non: ' + messages.join(' et ') + '.';
+                }
+            }
+            champL.addEventListener('input', verifier);
+            champP.addEventListener('input', verifier);
+        })();
+    </script>
+}

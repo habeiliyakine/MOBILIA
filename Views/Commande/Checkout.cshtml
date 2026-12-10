@@ -1,0 +1,71 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Validation de la commande";
+}
+
+<h1 class="h3 mb-4">Validation de la commande</h1>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <form method="post" asp-action="Checkout">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <h2 class="h5 mb-3">Informations d'expédition</h2>
+
+            <div class="mb-3">
+                <label asp-for="NomComplet" class="form-label"></label>
+                <input asp-for="NomComplet" class="form-control" />
+                <span asp-validation-for="NomComplet" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Rue" class="form-label"></label>
+                <input asp-for="Rue" class="form-control" />
+                <span asp-validation-for="Rue" class="text-danger"></span>
+            </div>
+            <div class="row">
+                <div class="col-md-7 mb-3">
+                    <label asp-for="Ville" class="form-label"></label>
+                    <input asp-for="Ville" class="form-control" />
+                    <span asp-validation-for="Ville" class="text-danger"></span>
+                </div>
+                <div class="col-md-5 mb-3">
+                    <label asp-for="CodePostal" class="form-label"></label>
+                    <input asp-for="CodePostal" class="form-control" />
+                    <span asp-validation-for="CodePostal" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Telephone" class="form-label"></label>
+                <input asp-for="Telephone" class="form-control" />
+                <span asp-validation-for="Telephone" class="text-danger"></span>
+            </div>
+
+            <div class="alert alert-light border">
+                <strong>Paiement&nbsp;:</strong> à la livraison (espèces). Le règlement en ligne pourra être ajouté ultérieurement.
+            </div>
+
+            <button type="submit" class="btn btn-mobilia btn-lg">Confirmer la commande</button>
+            <a asp-controller="Panier" asp-action="Index" class="btn btn-link">Retour au panier</a>
+        </form>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="panneau-filtres">
+            <h2 class="h5">Votre commande</h2>
+            @foreach (var l in Model.Panier.Lignes)
+            {
+                <div class="d-flex justify-content-between small mb-2">
+                    <span>@l.Quantite × @l.Nom</span>
+                    <span>@l.SousTotal.Dt()</span>
+                </div>
+            }
+            <div class="d-flex justify-content-between fs-5 fw-semibold border-top pt-2">
+                <span>Total</span><span>@Model.Panier.Total.Dt()</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

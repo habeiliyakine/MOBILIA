@@ -1,0 +1,47 @@
+@model Commande
+@{
+    ViewData["Title"] = "Commande confirmée";
+}
+
+<div class="text-center py-4">
+    <h1 class="h3">Merci pour votre commande&nbsp;!</h1>
+    <p class="lead mb-1">Votre numéro de commande est</p>
+    <p class="numero-commande">@Model.Numero</p>
+    <p class="text-muted">Passée le @Model.DateCommande.ToLocalTime().ToString("dd/MM/yyyy à HH:mm")</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="panneau-filtres mb-3">
+            <h2 class="h5">Récapitulatif</h2>
+            <table class="table table-sm mb-0">
+                <tbody>
+                    @foreach (var l in Model.Lignes)
+                    {
+                        <tr>
+                            <td>@l.Quantite × @l.Produit?.Nom</td>
+                            <td class="text-end">@((l.PrixUnitaire * l.Quantite).Dt())</td>
+                        </tr>
+                    }
+                    <tr class="fw-semibold">
+                        <td>Total</td>
+                        <td class="text-end">@Model.Total.Dt()</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="panneau-filtres mb-4">
+            <h2 class="h5">Livraison</h2>
+            <div>@Model.NomComplet</div>
+            <div>@Model.Rue</div>
+            <div>@Model.CodePostal @Model.Ville</div>
+            <div>Tél. @Model.Telephone</div>
+        </div>
+
+        <div class="text-center">
+            <a asp-controller="Profil" asp-action="Historique" class="btn btn-outline-mobilia">Voir mes commandes</a>
+            <a asp-controller="Produits" asp-action="Index" class="btn btn-mobilia">Continuer mes achats</a>
+        </div>
+    </div>
+</div>

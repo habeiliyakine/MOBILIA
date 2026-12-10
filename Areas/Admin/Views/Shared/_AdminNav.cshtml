@@ -1,0 +1,16 @@
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<ul class="nav nav-pills mb-4">
+    <li class="nav-item"><a class="nav-link @(ctrl == "Home" ? "active" : "")" asp-area="Admin" asp-controller="Home" asp-action="Index">Tableau de bord</a></li>
+    <li class="nav-item"><a class="nav-link @(ctrl == "Produits" ? "active" : "")" asp-area="Admin" asp-controller="Produits" asp-action="Index">Produits</a></li>
+    <li class="nav-item"><a class="nav-link @(ctrl == "Commandes" ? "active" : "")" asp-area="Admin" asp-controller="Commandes" asp-action="Index">Commandes</a></li>
+</ul>
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Erreur"] != null)
+{
+    <div class="alert alert-danger">@TempData["Erreur"]</div>
+}

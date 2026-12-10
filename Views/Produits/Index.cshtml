@@ -1,0 +1,160 @@
+@model CatalogueViewModel
+@{
+    ViewData["Title"] = "Catalogue";
+    var f = Model.Filtre;
+    var r = Model.Resultats;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-3">
+    <h1 class="h3 mb-0">Catalogue</h1>
+    <span class="text-muted">@r.TotalCount meuble@(r.TotalCount > 1 ? "s" : "")</span>
+</div>
+
+<div class="row g-4">
+    <!-- Colonne de gauche: filtres -->
+    <aside class="col-lg-3">
+        <form method="get" asp-action="Index" class="panneau-filtres">
+            <div class="mb-3">
+                <label class="form-label" for="Q">Recherche</label>
+                <input class="form-control" id="Q" name="Q" value="@f.Q" placeholder="Canapé, table..." />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="CategorieId">Catégorie</label>
+                <select class="form-select" id="CategorieId" name="CategorieId">
+                    <option value="">Toutes</option>
+                    @foreach (var c in Model.Categories)
+                    {
+                        <option value="@c.Id" selected="@(f.CategorieId == c.Id)">@c.Nom</option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Prix (DT)</label>
+                <div class="input-group">
+                    <input class="form-control" type="number" min="0" name="PrixMin" value="@f.PrixMin" placeholder="Min" />
+                    <input class="form-control" type="number" min="0" name="PrixMax" value="@f.PrixMax" placeholder="Max" />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="Style">Style</label>
+                <select class="form-select" id="Style" name="Style">
+                    <option value="">Tous</option>
+                    @foreach (var s in Model.Styles)
+                    {
+                        <option value="@s" selected="@(f.Style == s)">@s</option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="Couleur">Couleur</label>
+                <select class="form-select" id="Couleur" name="Couleur">
+                    <option value="">Toutes</option>
+                    @foreach (var s in Model.Couleurs)
+                    {
+                        <option value="@s" selected="@(f.Couleur == s)">@s</option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="Matiere">Matière</label>
+                <select class="form-select" id="Matiere" name="Matiere">
+                    <option value="">Toutes</option>
+                    @foreach (var s in Model.Matieres)
+                    {
+                        <option value="@s" selected="@(f.Matiere == s)">@s</option>
+                    }
+                </select>
+            </div>
+
+            <div class="bloc-rentre mb-3">
+                <div class="fw-semibold mb-1">Ça rentre chez moi</div>
+                <div class="small text-muted mb-2">Espace disponible (en cm)&nbsp;: seuls les meubles qui tiennent sont affichés.</div>
+                <div class="row g-2">
+                    <div class="col-4">
+                        <input class="form-control form-control-sm" type="number" min="0" name="LargeurMax" value="@f.LargeurMax" placeholder="Larg." title="Largeur maximale" />
+                    </div>
+                    <div class="col-4">
+                        <input class="form-control form-control-sm" type="number" min="0" name="ProfondeurMax" value="@f.ProfondeurMax" placeholder="Prof." title="Profondeur maximale" />
+                    </div>
+                    <div class="col-4">
+                        <input class="form-control form-control-sm" type="number" min="0" name="HauteurMax" value="@f.HauteurMax" placeholder="Haut." title="Hauteur maximale" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="Tri">Trier par</label>
+                <select class="form-select" id="Tri" name="Tri">
+                    <option value="populaire" selected="@(f.Tri == "populaire")">Popularité</option>
+                    <option value="prix_asc" selected="@(f.Tri == "prix_asc")">Prix croissant</option>
+                    <option value="prix_desc" selected="@(f.Tri == "prix_desc")">Prix décroissant</option>
+                    <option value="nom" selected="@(f.Tri == "nom")">Nom (A-Z)</option>
+                    <option value="nouveau" selected="@(f.Tri == "nouveau")">Nouveautés</option>
+                </select>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-mobilia">Filtrer</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Réinitialiser</a>
+            </div>
+        </form>
+    </aside>
+
+    <!-- Colonne de droite: résultats -->
+    <section class="col-lg-9">
+        @if (f.FiltreDimensionsActif)
+        {
+            <div class="alert alert-info py-2">
+                Meubles qui tiennent dans un espace de
+                @(f.LargeurMax.HasValue ? $"{f.LargeurMax} cm de large" : "largeur libre"),
+                @(f.ProfondeurMax.HasValue ? $"{f.ProfondeurMax} cm de profondeur" : "profondeur libre"),
+                @(f.HauteurMax.HasValue ? $"{f.HauteurMax} cm de haut" : "hauteur libre").
+            </div>
+        }
+
+        @if (!r.Items.Any())
+        {
+            <div class="alert alert-warning">
+                Aucun meuble ne correspond à votre recherche.
+                <a asp-action="Index">Réinitialiser les filtres</a>
+            </div>
+        }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var p in r.Items)
+                {
+                    <div class="col-6 col-xl-4"><partial name="_ProduitCard" model="p" /></div>
+                }
+            </div>
+
+            @if (r.TotalPages > 1)
+            {
+                var debut = Math.Max(1, r.Page - 2);
+                var fin = Math.Min(r.TotalPages, r.Page + 2);
+
+                <nav class="mt-4" aria-label="Pagination">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item @(r.HasPrevious ? "" : "disabled")">
+                            <a class="page-link" href="@Url.Action("Index", f.ToRoute(r.Page - 1))">Précédent</a>
+                        </li>
+                        @for (var i = debut; i <= fin; i++)
+                        {
+                            <li class="page-item @(i == r.Page ? "active" : "")">
+                                <a class="page-link" href="@Url.Action("Index", f.ToRoute(i))">@i</a>
+                            </li>
+                        }
+                        <li class="page-item @(r.HasNext ? "" : "disabled")">
+                            <a class="page-link" href="@Url.Action("Index", f.ToRoute(r.Page + 1))">Suivant</a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        }
+    </section>
+</div>

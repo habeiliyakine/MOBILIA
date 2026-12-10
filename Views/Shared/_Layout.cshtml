@@ -1,5 +1,5 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="fr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,20 +11,42 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
+        <nav class="navbar navbar-expand-lg navbar-mobilia">
+            <div class="container">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">MOBILIA</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal"
+                        aria-expanded="false" aria-label="Menu">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="collapse navbar-collapse" id="menuPrincipal">
+                    <ul class="navbar-nav me-auto">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Accueil</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link" asp-area="" asp-controller="Produits" asp-action="Index">Catalogue</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Conseiller" asp-action="Index">Trouver mon meuble</a>
+                        </li>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link fw-semibold" asp-area="Admin" asp-controller="Home" asp-action="Index">Administration</a>
+                            </li>
+                        }
+                    </ul>
+                    <form class="d-flex me-3" method="get" asp-area="" asp-controller="Produits" asp-action="Index">
+                        <input class="form-control form-control-sm" type="search" name="Q" placeholder="Rechercher un meuble..." aria-label="Rechercher" />
+                    </form>
+                    <ul class="navbar-nav align-items-lg-center">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Favoris" asp-action="Index">Favoris ♥</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Panier" asp-action="Index">
+                                Panier @await Component.InvokeAsync("PanierCompteur")
+                            </a>
                         </li>
                     </ul>
                     <partial name="_LoginPartial" />
@@ -32,17 +54,39 @@
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+    <div class="container pt-3">
+        <main role="main" class="pb-4">
+            @if (TempData["Succes"] is string succes)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @succes
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                </div>
+            }
+            @if (TempData["Erreur"] is string erreur)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @erreur
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                </div>
+            }
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
+    <footer class="footer-mobilia">
         <div class="container">
-            &copy; 2026 - MOBILIA - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <div class="d-flex flex-column flex-md-row justify-content-between">
+                <span>&copy; 2026 MOBILIA - Meubles &amp; aménagement intelligent</span>
+                <span>
+                    <a asp-area="" asp-controller="Produits" asp-action="Index">Catalogue</a> ·
+                    <a asp-area="" asp-controller="Conseiller" asp-action="Index">Trouver mon meuble</a>
+                </span>
+            </div>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

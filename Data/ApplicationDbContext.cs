@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using MOBILIA.Models;
 namespace MOBILIA.Data;
@@ -17,6 +17,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<ImageProduit> ImagesProduits => Set<ImageProduit>();
     public DbSet<Panier> Paniers => Set<Panier>();
     public DbSet<Lignepanier> LignesPanier => Set<Lignepanier>();
+    public DbSet<Favori> Favoris => Set<Favori>();
     public DbSet<Commande> Commandes => Set<Commande>();
     public DbSet<LigneCommande> LignesCommande => Set<LigneCommande>();
 
@@ -36,6 +37,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
         // Un utilisateur n'a qu'un seul panier
         builder.Entity<Panier>().HasIndex(p => p.UserId).IsUnique();
+
+        // Favoris: un produit ne peut être favori qu'une fois par client
+        builder.Entity<Favori>().HasIndex(f => new { f.UserId, f.ProduitId }).IsUnique();
 
         // Un produit ne peut apparaître qu'une fois dans un panier (on augmente la quantité)
         builder.Entity<Lignepanier>()

@@ -1,0 +1,48 @@
+@model AdminDashboardViewModel
+@{ ViewData["Title"] = "Administration"; }
+
+<h1 class="h3 mb-3">Administration</h1>
+<partial name="_AdminNav" />
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="carte-stat"><div class="text-muted small">Produits</div><div class="valeur">@Model.NbProduits</div></div></div>
+    <div class="col-6 col-md-3"><div class="carte-stat"><div class="text-muted small">Commandes</div><div class="valeur">@Model.NbCommandes</div></div></div>
+    <div class="col-6 col-md-3"><div class="carte-stat"><div class="text-muted small">Clients</div><div class="valeur">@Model.NbClients</div></div></div>
+    <div class="col-6 col-md-3"><div class="carte-stat"><div class="text-muted small">Chiffre d'affaires</div><div class="valeur">@Model.ChiffreAffaires.Dt()</div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <h2 class="h5">Dernières commandes</h2>
+        <table class="table align-middle">
+            <thead><tr><th>N°</th><th>Client</th><th>Total</th><th>Statut</th></tr></thead>
+            <tbody>
+            @foreach (var c in Model.DernieresCommandes)
+            {
+                <tr>
+                    <td><a asp-area="Admin" asp-controller="Commandes" asp-action="Details" asp-route-id="@c.Id">@c.Numero</a></td>
+                    <td>@c.NomComplet</td>
+                    <td>@c.Total.Dt()</td>
+                    <td><span class="badge bg-@c.Statut.CouleurBadge()">@c.Statut.Libelle()</span></td>
+                </tr>
+            }
+            @if (!Model.DernieresCommandes.Any()) { <tr><td colspan="4" class="text-muted">Aucune commande.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+    <div class="col-lg-5">
+        <h2 class="h5">Stock faible (≤ 5)</h2>
+        <table class="table align-middle">
+            <tbody>
+            @foreach (var p in Model.StockFaible)
+            {
+                <tr>
+                    <td><a asp-area="Admin" asp-controller="Produits" asp-action="Edit" asp-route-id="@p.Id">@p.Nom</a></td>
+                    <td class="text-end"><span class="badge bg-@(p.Stock == 0 ? "danger" : "warning text-dark")">@p.Stock</span></td>
+                </tr>
+            }
+            @if (!Model.StockFaible.Any()) { <tr><td class="text-muted">Tout est bien approvisionné.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+</div>
